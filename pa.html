@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <title>Περίπατος με την Πυξίδα — Παιχνίδι Προσανατολισμού</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    :root{--accent:#1a73b8}
+    body{font-family:"DejaVu Sans","DejaVuSans","Arial",sans-serif;margin:0;background:#fff;color:#111}
+    .wrap{max-width:1000px;margin:14px auto;padding:12px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    h1{font-size:20px;margin:0}
+    .creator{font-size:13px;color:#333}
+    .game{display:grid;grid-template-columns:420px 1fr;gap:12px;margin-top:12px}
+
+    .map{background:#fff;border-radius:10px;border:2px solid #111;padding:10px}
+    svg.map-svg{width:100%;height:520px;display:block}
+
+    .panel{background:#fff;border-radius:10px;border:2px solid #111;padding:12px}
+    .info{font-size:15px;margin-bottom:8px}
+    .controls{display:flex;flex-wrap:wrap;gap:8px}
+    button{font-family:inherit;padding:8px 12px;border-radius:8px;border:2px solid #111;background:#fff;cursor:pointer}
+    button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .log{min-height:56px;margin-top:8px;border-top:1px dashed #ccc;padding-top:8px}
+    .status{font-weight:700;margin-top:8px}
+    .score{font-size:14px}
+
+    footer{margin-top:12px;display:flex;justify-content:space-between;align-items:center;color:#444;font-size:13px}
+
+    .level-switch{margin-top:8px;display:flex;gap:8px}
+
+    @media (max-width:920px){.game{grid-template-columns:1fr;}.map{order:2}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Περίπατος με την Πυξίδα — (πίστες)</h1>
+        <div style="font-size:13px;color:#555">Βοήθησε τον Θεόβουλο να φτάσει στον προορισμό του. Διάλεξε πίστα και παίξε!</div>
+      </div>
+      <div class="creator">Δημιουργός: <strong>ΧΑΡΑΛΑΜΠΟΣ ΔΙΑΜΑΝΤΗΣ</strong></div>
+    </header>
+
+    <div class="game">
+      <!-- Αριστερά: χάρτης (θα αλλάζει ανά πίστα) -->
+      <div class="map panel" aria-label="Χάρτης παιχνιδιού">
+        <!-- Pista 1: Περίπατος με την Πυξίδα -->
+        <svg id="map1" class="map-svg" viewBox="0 0 600 500" role="img" aria-label="Χάρτης - Περίπατος">
+          <rect x="0" y="0" width="600" height="500" fill="white" />
+          <g id="school1" transform="translate(420,80)">
+            <rect x="-40" y="-12" width="80" height="40" fill="none" stroke="#000" stroke-width="2" />
+            <polygon points="-45,-12 0,-40 45,-12" fill="none" stroke="#000" stroke-width="2" />
+            <text x="0" y="6" font-family="DejaVu Sans" font-size="12" text-anchor="middle">Σχολείο</text>
+          </g>
+          <g id="tree1" transform="translate(150,110)">
+            <rect x="-6" y="30" width="12" height="20" fill="none" stroke="#000" stroke-width="2" />
+            <ellipse cx="0" cy="18" rx="30" ry="22" fill="none" stroke="#000" stroke-width="2" />
+            <text x="0" y="58" font-family="DejaVu Sans" font-size="12" text-anchor="middle">Δέντρο</text>
+          </g>
+          <g id="river1" transform="translate(60,300)">
+            <path d="M0,0 C120,-40 220,40 360,0" fill="none" stroke="#000" stroke-width="2" />
+            <text x="180" y="-8" font-family="DejaVu Sans" font-size="12" text-anchor="middle">Ποτάμι</text>
+          </g>
+          <g id="mountain1" transform="translate(320,300)">
+            <polygon points="-60,40 0,-20 60,40" fill="none" stroke="#000" stroke-width="2" />
+            <polygon points="-30,40 0,0 30,40" fill="none" stroke="#000" stroke-width="2" />
+            <text x="0" y="58" font-family="DejaVu Sans" font-size="12" text-anchor="middle">Βουνό</text>
+          </g>
+          <g id="player1" transform="translate(120,380)">
+            <circle cx="0" cy="-10" r="10" fill="none" stroke="#000" stroke-width="2" />
+            <rect x="-8" y="0" width="16" height="18" fill="none" stroke="#000" stroke-width="2" />
+            <text x="0" y="38" font-family="DejaVu Sans" font-size="12" text-anchor="middle">Θεόβουλος</text>
+          </g>
+          <polyline id="pathLine1" points="" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="6 4" />
+        </svg>
+
+        <!-- Pista 2: Στο Πάρκο -->
+        <svg id="map2" class="map-svg" viewBox="0 0 600 500" role="img" aria-label="Χάρτης - Πάρκο" style="display:none">
+          <rect x="0" y="0" width="600" height="500" fill="white" />
+          <!-- Παιδική χαρά -->
+          <g transform="translate(120,120)">
+            <rect x="-30" y="-10" width="60" height="20" fill="none" stroke="#000" stroke-width="2" />
+            <text x="0" y="22" font-family="DejaVu Sans" font-size="12" text-anchor="middle">Παιδική Χαρά</text>
+          </g>
+          <!-- Λίμνη -->
+          <g transform="translate(360,180)">
+            <ellipse cx="0" cy="0" rx="90" ry="40" fill="none" stroke="#000" stroke-width="2" />
+            <text x="0" y="56" font-family="DejaVu Sans" font-size="12" text-anchor="middle">Λίμνη</text>
+          </g>
+          <!-- Μεγάλο δέντρο (φίλος) -->
+          <g id="bigTree" transform="translate(460,360)">
+            <rect x="-8" y="32" width="16" height="28" fill="none" stroke="#000" stroke-width="2" />
+            <ellipse cx="0" cy="10" rx="45" ry="32" fill="none" stroke="#000" stroke-width="2" />
+            <text x="0" y="70" font-family="DejaVu Sans" font-size="12" text-anchor="middle">Μεγάλο Δέντρο</text>
+          </g>
+          <!-- Παγκάκι -->
+          <g transform="translate(260,350)">
+            <rect x="-30" y="-6" width="60" height="12" fill="none" stroke="#000" stroke-width="2" />
+            <text x="0" y="24" font-family="DejaVu Sans" font-size="12" text-anchor="middle">Παγκάκι</text>
+          </g>
+          <!-- Θεόβουλος αρχικά -->
+          <g id="player2" transform="translate(80,420)">
+            <circle cx="0" cy="-10" r="10" fill="none" stroke="#000" stroke-width="2" />
+            <rect x="-8" y="0" width="16" height="18" fill="none" stroke="#000" stroke-width="2" />
+            <text x="0" y="38" font-family="DejaVu Sans" font-size="12" text-anchor="middle">Θεόβουλος</text>
+          </g>
+          <polyline id="pathLine2" points="" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="6 4" />
+        </svg>
+      </div>
+
+      <!-- Δεξιά: έλεγχος & πληροφορίες -->
+      <div class="panel">
+        <div class="info"><strong>Επίλεξε Πίστα:</strong></div>
+        <div class="level-switch">
+          <button id="btnMap1" class="primary">Περίπατος</button>
+          <button id="btnMap2">Στο Πάρκο</button>
+        </div>
+
+        <div class="info" id="goalText"><strong>Στόχος:</strong> Φτάσε το <strong>Σχολείο</strong> βοηθώντας τον Θεόβουλο.</div>
+        <div class="info">Για κάθε βήμα, διάλεξε μία από τις τέσσερις κατευθύνσεις: <strong>Βορράς, Νότος, Ανατολή, Δύση</strong>.</div>
+
+        <div class="controls">
+          <button id="northBtn">Βορράς ↑</button>
+          <button id="southBtn">Νότος ↓</button>
+          <button id="eastBtn">Ανατολή →</button>
+          <button id="westBtn">Δύση ←</button>
+          <button id="restart" class="primary">Επανεκκίνηση Πίστης</button>
+        </div>
+
+        <div class="log" id="log">Έτοιμος — επίλεξε πίστα και πάτησε μια κατεύθυνση για να κινηθείς.</div>
+        <div class="status">Βήματα: <span id="steps">0</span></div>
+        <div class="score">Σωστές κινήσεις: <span id="correct">0</span> | Λανθασμένες: <span id="wrong">0</span></div>
+
+        <div style="margin-top:10px;font-size:13px;color:#333">Συμβουλή: Κοίτα τον χάρτη και σκέψου πού βρίσκεται ο στόχος πριν κινηθείς.</div>
+      </div>
+    </div>
+
+    <footer>
+      <div>Καθαρό περίγραμμα για εκτύπωση — κατάλληλο για παιδιά 10–12 ετών.</div>
+      <div style="font-weight:700">Δημιουργός: ΧΑΡΑΛΑΜΠΟΣ ΔΙΑΜΑΝΤΗΣ</div>
+    </footer>
+  </div>
+
+  <script>
+    // κοινές μεταβλητές
+    const pathLine1 = document.getElementById('pathLine1');
+    const player1 = document.getElementById('player1');
+    const pathLine2 = document.getElementById('pathLine2');
+    const player2 = document.getElementById('player2');
+    const log = document.getElementById('log');
+    const stepsEl = document.getElementById('steps');
+    const correctEl = document.getElementById('correct');
+    const wrongEl = document.getElementById('wrong');
+    const goalText = document.getElementById('goalText');
+
+    // πίστα 1 - Περίπατος
+    let state1 = { x:120, y:380, steps:0, correct:0, wrong:0, path:[[120,380]], goal:[420,80] };
+    // πίστα 2 - Στο Πάρκο (στόχος: κάτω από μεγάλο δέντρο περίπου 460,360)
+    let state2 = { x:80, y:420, steps:0, correct:0, wrong:0, path:[[80,420]], goal:[460,360] };
+
+    let active = 1; // 1 ή 2
+
+    function setPlayer(mapId,pos){
+      if(mapId===1) player1.setAttribute('transform', `translate(${pos[0]},${pos[1]})`);
+      else player2.setAttribute('transform', `translate(${pos[0]},${pos[1]})`);
+    }
+    setPlayer(1,[state1.x,state1.y]); setPlayer(2,[state2.x,state2.y]);
+
+    function updatePath(mapId){
+      if(mapId===1) pathLine1.setAttribute('points', state1.path.map(p=>p.join(',')).join(' '));
+      else pathLine2.setAttribute('points', state2.path.map(p=>p.join(',')).join(' '));
+    }
+
+    function showMap(id){
+      document.getElementById('map1').style.display = id===1 ? 'block' : 'none';
+      document.getElementById('map2').style.display = id===2 ? 'block' : 'none';
+      active = id;
+      // Ενημέρωση στόχου κειμένου
+      if(active===1) goalText.innerHTML = '<strong>Στόχος:</strong> Φτάσε το <strong>Σχολείο</strong> βοηθώντας τον Θεόβουλο.';
+      else goalText.innerHTML = '<strong>Στόχος:</strong> Βρες τον φίλο σου κάτω από το <strong>Μεγάλο Δέντρο</strong>.';
+      // Επαναφορά στοιχείων εμφάνισης
+      refreshUI();
+    }
+
+    function refreshUI(){
+      if(active===1){ stepsEl.textContent = state1.steps; correctEl.textContent = state1.correct; wrongEl.textContent = state1.wrong; }
+      else { stepsEl.textContent = state2.steps; correctEl.textContent = state2.correct; wrongEl.textContent = state2.wrong; }
+    }
+
+    function moveActive(dx,dy,dirName){
+      if(active===1) move(1,dx,dy,dirName);
+      else move(2,dx,dy,dirName);
+    }
+
+    function move(mapId,dx,dy,dirName){
+      const st = mapId===1 ? state1 : state2;
+      const goal = st.goal;
+      const newX = st.x + dx; const newY = st.y + dy;
+      const distBefore = Math.hypot(goal[0] - st.x, goal[1] - st.y);
+      const distAfter = Math.hypot(goal[0] - newX, goal[1] - newY);
+      const isCorrect = distAfter < distBefore;
+
+      st.x = newX; st.y = newY; st.steps++;
+      st.path.push([st.x,st.y]);
+      setPlayer(mapId,[st.x,st.y]); if(mapId===1) updatePath(1); else updatePath(2);
+      if(isCorrect){ st.correct++; log.textContent = `Κινήθηκες ${dirName}. Καλή κίνηση — πλησίασες τον στόχο.`; }
+      else { st.wrong++; log.textContent = `Κινήθηκες ${dirName}. Λάθος κίνηση — απομακρύνθηκες από τον στόχο.`; }
+
+      // Ενημέρωση UI
+      refreshUI();
+
+      const finalDist = Math.hypot(goal[0] - st.x, goal[1] - st.y);
+      if(finalDist < 30){
+        log.textContent = `Μπράβο! Βρήκες τον στόχο σε ${st.steps} βήματα!`;
+      }
+    }
+
+    // Συνδέσεις κουμπιών
+    document.getElementById('northBtn').addEventListener('click', ()=>moveActive(0,-40,'Βορράς'));
+    document.getElementById('southBtn').addEventListener('click', ()=>moveActive(0,40,'Νότος'));
+    document.getElementById('eastBtn').addEventListener('click', ()=>moveActive(40,0,'Ανατολή'));
+    document.getElementById('westBtn').addEventListener('click', ()=>moveActive(-40,0,'Δύση'));
+
+    document.getElementById('restart').addEventListener('click', ()=>{
+      if(active===1){ state1 = { x:120, y:380, steps:0, correct:0, wrong:0, path:[[120,380]], goal:[420,80] }; setPlayer(1,[state1.x,state1.y]); updatePath(1); }
+      else { state2 = { x:80, y:420, steps:0, correct:0, wrong:0, path:[[80,420]], goal:[460,360] }; setPlayer(2,[state2.x,state2.y]); updatePath(2); }
+      log.textContent = 'Ξεκίνησες ξανά στην τρέχουσα πίστα.'; refreshUI();
+    });
+
+    document.getElementById('btnMap1').addEventListener('click', ()=>showMap(1));
+    document.getElementById('btnMap2').addEventListener('click', ()=>showMap(2));
+
+    // Αρχικά: δείξε map1
+    showMap(1);
+    updatePath(1); updatePath(2);
+  </script>
+</body>
+</html>
